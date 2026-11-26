@@ -4,11 +4,12 @@
 
   Personalise the page by editing the web address after it is published:
 
-    https://YOUR-USERNAME.github.io/YOUR-REPO/?name=Aisha&age=25&date=2026-12-03
+    https://YOUR-USERNAME.github.io/YOUR-REPO/?name=Aisha&date=2011-12-03
 
   name  The birthday person's name (up to 24 characters). Default: Detective
-  age   The age they are turning, 1 to 120. Default: 30
-  date  The birthday as YYYY-MM-DD. Used for the case number and the "Filed" line. Default: today
+  date  Date of birth as YYYY-MM-DD. The age is worked out from it, and the case number and
+        "Filed" line use the birthday closest to today. Default: today
+  age   Optional. Overrides the age worked out from the date. Default: 30 when no date is given
 
   Use %20 or + for spaces in a name, for example ?name=Mary%20Jane
 -->
@@ -261,7 +262,7 @@ h1 .who { color: var(--gold); }
   var run = 0, rows = [];
   var NS = 'http://www.w3.org/2000/svg';
 
-  // ---- Settings read from the web address: ?name=Aisha&age=25&date=2026-12-03 ----
+  // ---- Settings read from the web address: ?name=Aisha&date=2011-12-03 ----
   var DEFAULT_NAME = 'Detective', DEFAULT_AGE = 30;
   var params = new URLSearchParams(window.location.search);
 
@@ -269,22 +270,32 @@ h1 .who { color: var(--gold); }
     var n = (params.get('name') || '').trim().slice(0, 24);
     return n || DEFAULT_NAME;
   }
-  function readAge() {
-    var a = parseInt(params.get('age'), 10);
-    if (isNaN(a)) return DEFAULT_AGE;
-    return Math.max(1, Math.min(120, a));
-  }
-  function readDate() {
+  // date = date of birth. The age shown is the age at the birthday closest to today.
+  function readBirth() {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((params.get('date') || '').trim());
     if (m) {
       var y = +m[1], mo = +m[2], da = +m[3];
       var dt = new Date(y, mo - 1, da);
       if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === da) return dt;
     }
-    return new Date();
+    return null;
   }
 
-  var NAME = readName(), AGE = readAge(), WHEN = readDate();
+  var NAME = readName();
+  var BIRTH = readBirth();
+  var TODAY = new Date();
+  var WHEN = TODAY, AGE = DEFAULT_AGE; // WHEN is the birthday being celebrated
+  if (BIRTH) {
+    var best = null;
+    for (var yy = TODAY.getFullYear() - 1; yy <= TODAY.getFullYear() + 1; yy++) {
+      var cand = new Date(yy, BIRTH.getMonth(), BIRTH.getDate());
+      if (!best || Math.abs(cand - TODAY) < Math.abs(best - TODAY)) best = cand;
+    }
+    WHEN = best;
+    AGE = Math.max(1, Math.min(120, best.getFullYear() - BIRTH.getFullYear()));
+  }
+  var ageParam = parseInt(params.get('age'), 10);
+  if (!isNaN(ageParam)) AGE = Math.max(1, Math.min(120, ageParam));
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var caseNo = 'BDAY-' + WHEN.getFullYear() + '-' + pad(WHEN.getMonth() + 1) + pad(WHEN.getDate());
   var dateText = WHEN.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
