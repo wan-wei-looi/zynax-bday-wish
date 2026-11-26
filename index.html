@@ -1,0 +1,481 @@
+<!doctype html>
+<!--
+  Birthday Case File
+
+  Personalise the page by editing the web address after it is published:
+
+    https://YOUR-USERNAME.github.io/YOUR-REPO/?name=Aisha&age=25&date=2026-12-03
+
+  name  The birthday person's name (up to 24 characters). Default: Detective
+  age   The age they are turning, 1 to 120. Default: 30
+  date  The birthday as YYYY-MM-DD. Used for the case number and the "Filed" line. Default: today
+
+  Use %20 or + for spaces in a name, for example ?name=Mary%20Jane
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Birthday Case File</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700;800&family=Special+Elite&display=swap">
+<style>
+/* Layout: a lamp-lit desk. Headline on top, then a manila folder that opens onto a typed dossier (left) and Exhibit A with a stamp slot (right). Single committed look. */
+:root {
+  --ink: #2F2D2B;
+  --ink-2: #3a3734;
+  --blue: #8FA5B8;
+  --blue-ink: #4d6a84;
+  --white: #FFFDF9;
+  --paper: #F8F5EF;
+  --sand: #EFE6D6;
+  --taupe: #9A8165;
+  --taupe-ink: #6b573f;
+  --gold: #B8915C;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --type: 'Special Elite', 'Courier New', monospace;
+  --body: 'Barlow', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background-color: var(--ink);
+  background-image: radial-gradient(ellipse 75% 50% at 50% 14%, rgba(184,145,92,.32), transparent 72%);
+  background-repeat: no-repeat;
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 740px; margin: 0 auto; }
+
+/* Header */
+.eyebrow {
+  font-family: var(--display); font-weight: 600; font-size: .95rem;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 .6rem;
+}
+h1 {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.6rem, 10vw, 5.2rem); line-height: .94; letter-spacing: .01em;
+  margin: 0; text-wrap: balance; overflow-wrap: anywhere;
+}
+h1 .who { color: var(--gold); }
+.lede { color: var(--blue); margin: .9rem 0 0; max-width: 46ch; }
+
+/* Folder */
+.file { position: relative; margin-top: 2.2rem; perspective: 1600px; }
+.tab {
+  display: inline-block; position: relative; top: 1px;
+  background: var(--sand); border: 1px solid rgba(154,129,101,.55); border-bottom: 0;
+  border-radius: 8px 8px 0 0; padding: .35rem 1.1rem;
+  font-family: var(--display); font-weight: 700; font-size: .85rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--taupe-ink);
+}
+.folder {
+  position: relative; background: var(--sand); border: 1px solid rgba(154,129,101,.55);
+  border-radius: 0 8px 8px 8px; padding: 12px; box-shadow: 0 30px 60px rgba(0,0,0,.45);
+}
+.paper {
+  position: relative; overflow: hidden; background: var(--paper); color: var(--ink);
+  border-radius: 3px; padding: 1.4rem 1.5rem 1.6rem;
+  box-shadow: 0 1px 0 rgba(154,129,101,.4);
+}
+.paper-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem;
+  font-family: var(--display); font-weight: 700; font-size: .85rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--taupe-ink);
+}
+.paper h2 {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1; margin: .5rem 0 1rem;
+  padding-bottom: .9rem; border-bottom: 2px dashed var(--taupe); text-wrap: balance;
+}
+.grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 1.5rem; }
+
+/* Dossier rows */
+.row {
+  display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .75rem;
+  padding: .5rem .5rem; margin: 0 -.5rem; border-bottom: 1px dotted rgba(154,129,101,.6);
+  border-radius: 2px; transition: background .3s;
+}
+.row.hl { background: rgba(184,145,92,.22); }
+.k {
+  font-family: var(--display); font-weight: 700; font-size: .85rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--taupe-ink); padding-top: .2rem;
+}
+.v { font-family: var(--type); font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.g { visibility: hidden; }
+.caret { display: none; width: 0; height: 1.05em; border-left: 2px solid var(--gold); margin-left: 1px; vertical-align: text-bottom; }
+.row.typing .caret { display: inline-block; animation: blink .7s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Exhibit */
+.exhibit-col { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; }
+.exhibit {
+  position: relative; background: var(--white); padding: .8rem .8rem 1rem;
+  border: 1px solid rgba(154,129,101,.45); box-shadow: 0 10px 24px rgba(47,45,43,.22);
+  transform: rotate(2deg); width: 100%; max-width: 320px; margin-inline: auto;
+}
+.tape {
+  position: absolute; top: -12px; left: 50%; width: 84px; height: 24px; margin-left: -42px;
+  background: rgba(143,165,184,.7); transform: rotate(-4deg);
+}
+.photo {
+  position: relative; background: var(--sand); aspect-ratio: 6 / 5; overflow: hidden;
+  filter: blur(8px) grayscale(.7); transition: filter 1s ease;
+}
+.photo svg { display: block; width: 100%; height: 100%; }
+.revealed .photo { filter: none; }
+.print { position: absolute; right: 8px; bottom: 8px; width: 38px; opacity: 0; transform: rotate(18deg) scale(.7); transition: opacity .6s .5s, transform .6s .5s; }
+.revealed .print { opacity: .75; transform: rotate(18deg) scale(1); }
+.cap { margin-top: .7rem; }
+.cap b { display: block; font-family: var(--display); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; font-size: .95rem; }
+.cap span { font-family: var(--type); font-size: .85rem; color: var(--taupe-ink); }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .9s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.9, 1.1) rotate(3deg); } }
+
+/* Stamp */
+.stamp {
+  align-self: center; margin-top: auto; display: inline-flex; flex-direction: column; align-items: center;
+  padding: .35rem 1rem .3rem; border: 4px double var(--blue-ink); border-radius: 6px;
+  color: var(--blue-ink); background: rgba(143,165,184,.14); mix-blend-mode: multiply;
+  font-family: var(--display); text-transform: uppercase; text-align: center;
+  transform: rotate(-11deg) scale(2.4); opacity: 0;
+}
+.stamp strong { font-weight: 800; font-size: clamp(1.7rem, 7vw, 2.5rem); line-height: 1; letter-spacing: .08em; }
+.stamp small { font-weight: 700; font-size: .8rem; letter-spacing: .26em; }
+.stamped .stamp { opacity: .92; transform: rotate(-11deg) scale(1); transition: transform .28s cubic-bezier(.2, 1.7, .4, 1), opacity .12s; }
+
+/* Cover */
+.cover {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center;
+  background: var(--sand); border-radius: 0 8px 8px 8px; padding: 1rem;
+  transform-origin: top center; backface-visibility: hidden;
+  transition: transform 1.1s cubic-bezier(.6, 0, .2, 1), opacity .3s .85s;
+  box-shadow: inset 0 0 0 1px rgba(154,129,101,.5);
+}
+.open .cover { transform: rotateX(-105deg); opacity: 0; pointer-events: none; }
+.cover-inner { border: 3px double var(--taupe); padding: 1.6rem 1.4rem; max-width: 22rem; width: 100%; }
+.cover-inner p { margin: 0; }
+.cover .big { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 7vw, 2.4rem); letter-spacing: .3em; text-transform: uppercase; color: var(--taupe-ink); padding-left: .3em; }
+.cover .mid { font-family: var(--display); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--taupe-ink); margin-top: .5rem; font-size: .95rem; }
+.cover .nm { font-family: var(--type); color: var(--ink); margin-top: 1rem; overflow-wrap: anywhere; }
+
+.reset, .reset * { transition: none !important; }
+
+.glass {
+  position: absolute; left: 0; top: 0; width: 96px; height: 96px; z-index: 3; pointer-events: none;
+  opacity: 0; transition: transform .9s cubic-bezier(.5, 0, .2, 1), opacity .4s;
+  filter: drop-shadow(0 8px 8px rgba(47,45,43,.28));
+}
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
+
+@media (max-width: 620px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .paper { padding: 1.1rem 1rem 1.3rem; }
+}
+@media (max-width: 460px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .k { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame { animation: none; }
+  .row.typing .caret { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="wrap">
+  <p class="eyebrow">Birthday Division · Case No. <span id="caseNo">BDAY-2026-1127</span></p>
+  <h1>Happy birthday,<br><span class="who" id="who">Detective</span></h1>
+  <p class="lede">A routine investigation into one person who is, according to the evidence, a year older than yesterday.</p>
+
+  <div class="file" id="file">
+    <div class="tab">Case file</div>
+    <div class="folder">
+      <div class="paper" id="paper">
+        <div class="paper-head"><span>Confidential</span><span id="caseNo2">BDAY-2026-1127</span></div>
+        <h2>The Case of the Missing Year</h2>
+        <div class="grid">
+          <div class="dossier" id="rows" role="group" aria-label="Case notes"></div>
+          <div class="exhibit-col">
+            <figure class="exhibit" id="exhibit" style="margin-block:0">
+              <div class="tape"></div>
+              <div class="photo" id="photo">
+                <svg viewBox="0 0 240 200" role="img" aria-label="Exhibit A: a two-tier birthday cake with lit candles">
+                  <ellipse cx="120" cy="180" rx="106" ry="14" fill="#FFFDF9" stroke="#9A8165" stroke-width="2"/>
+                  <rect x="40" y="118" width="160" height="58" rx="8" fill="#9A8165"/>
+                  <rect x="70" y="76" width="100" height="46" rx="7" fill="#B8915C"/>
+                  <g id="scallopBottom"></g>
+                  <g id="scallopTop"></g>
+                  <g id="sprinkles"></g>
+                  <text id="ageText" x="120" y="158" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="30" fill="#FFFDF9">30</text>
+                  <g id="candles"></g>
+                </svg>
+                <svg class="print" viewBox="0 0 48 56" fill="none" stroke="#6b573f" stroke-width="1.4" aria-hidden="true">
+                  <ellipse cx="24" cy="28" rx="4" ry="5" stroke-dasharray="18 4"/>
+                  <ellipse cx="24" cy="28" rx="8" ry="10" stroke-dasharray="30 6 8 4"/>
+                  <ellipse cx="24" cy="28" rx="12" ry="15" stroke-dasharray="40 5 12 6"/>
+                  <ellipse cx="24" cy="28" rx="16" ry="20" stroke-dasharray="55 7 14 5"/>
+                  <ellipse cx="24" cy="28" rx="20" ry="25" stroke-dasharray="70 8 18 6"/>
+                </svg>
+              </div>
+              <figcaption class="cap"><b>Exhibit A</b><span>Cake, partially intact. Prints on the frosting.</span></figcaption>
+            </figure>
+            <div class="stamp" aria-label="Case closed"><strong>Case closed</strong><small>Birthday Division</small></div>
+          </div>
+        </div>
+        <svg class="glass" id="glass" viewBox="0 0 96 96" aria-hidden="true">
+          <line x1="60" y1="60" x2="88" y2="88" stroke="#9A8165" stroke-width="10" stroke-linecap="round"/>
+          <line x1="60" y1="60" x2="70" y2="70" stroke="#2F2D2B" stroke-width="12" stroke-linecap="round" opacity=".25"/>
+          <circle cx="38" cy="38" r="28" fill="rgba(255,253,249,.35)" stroke="#B8915C" stroke-width="7"/>
+          <circle cx="38" cy="38" r="31.5" fill="none" stroke="#2F2D2B" stroke-width="1.5" opacity=".35"/>
+          <path d="M20 33 A19 19 0 0 1 33 20" fill="none" stroke="#FFFDF9" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+        </svg>
+      </div>
+      <div class="cover" aria-hidden="true">
+        <div class="cover-inner">
+          <p class="big">Confidential</p>
+          <p class="mid">Birthday Division</p>
+          <p class="nm">File: <span id="coverName">Detective</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var file = $('#file'), paper = $('#paper'), rowsEl = $('#rows'), glass = $('#glass');
+  var exhibit = $('#exhibit'), photo = $('#photo'), stamp = $('.stamp'), wrap = $('#wrap');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CANCEL = {};
+  var run = 0, rows = [];
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // ---- Settings read from the web address: ?name=Aisha&age=25&date=2026-12-03 ----
+  var DEFAULT_NAME = 'Detective', DEFAULT_AGE = 30;
+  var params = new URLSearchParams(window.location.search);
+
+  function readName() {
+    var n = (params.get('name') || '').trim().slice(0, 24);
+    return n || DEFAULT_NAME;
+  }
+  function readAge() {
+    var a = parseInt(params.get('age'), 10);
+    if (isNaN(a)) return DEFAULT_AGE;
+    return Math.max(1, Math.min(120, a));
+  }
+  function readDate() {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((params.get('date') || '').trim());
+    if (m) {
+      var y = +m[1], mo = +m[2], da = +m[3];
+      var dt = new Date(y, mo - 1, da);
+      if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === da) return dt;
+    }
+    return new Date();
+  }
+
+  var NAME = readName(), AGE = readAge(), WHEN = readDate();
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var caseNo = 'BDAY-' + WHEN.getFullYear() + '-' + pad(WHEN.getMonth() + 1) + pad(WHEN.getDate());
+  var dateText = WHEN.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#caseNo').textContent = caseNo;
+  $('#caseNo2').textContent = caseNo;
+  document.title = 'Happy birthday, ' + NAME;
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+
+  // Cake drawing
+  var gTop = $('#scallopTop'), gBot = $('#scallopBottom'), gSpr = $('#sprinkles'), gCan = $('#candles');
+  for (var x = 78; x <= 162; x += 14) el('circle', { cx: x, cy: 84, r: 8, fill: '#FFFDF9' }, gTop);
+  for (var x2 = 49; x2 <= 191; x2 += 17) el('circle', { cx: x2, cy: 124, r: 9, fill: '#FFFDF9' }, gBot);
+  [[62, 142, '#8FA5B8'], [72, 163, '#EFE6D6'], [172, 144, '#EFE6D6'], [184, 164, '#8FA5B8'], [86, 170, '#8FA5B8'], [156, 170, '#EFE6D6']]
+    .forEach(function (s) { el('circle', { cx: s[0], cy: s[1], r: 3.2, fill: s[2] }, gSpr); });
+  [92, 106, 120, 134, 148].forEach(function (cx, i) {
+    var g = el('g', { transform: 'translate(' + cx + ',52)' }, gCan);
+    el('rect', { x: -4, y: 0, width: 8, height: 26, fill: '#8FA5B8' }, g);
+    el('rect', { x: -4, y: 6, width: 8, height: 4, fill: '#EFE6D6' }, g);
+    el('rect', { x: -4, y: 16, width: 8, height: 4, fill: '#EFE6D6' }, g);
+    var f = el('g', { 'class': 'flame', style: 'animation-delay:' + (i * 0.17) + 's' }, g);
+    el('path', { d: 'M0 -16 C6 -9 6 -2 0 2 C-6 -2 -6 -9 0 -16Z', fill: '#B8915C', stroke: '#6b573f', 'stroke-width': '.8' }, f);
+    el('path', { d: 'M0 -9 C3 -5 3 -2 0 0 C-3 -2 -3 -5 0 -9Z', fill: '#FFFDF9' }, f);
+  });
+
+  function details() {
+    return { name: NAME, age: AGE, dateText: dateText };
+  }
+
+  function rowData(n, a, dText) {
+    var candles = a > 5 ? a + ' candles. Only 5 fit on the cake.' : a + (a === 1 ? ' candle.' : ' candles.');
+    return [
+      ['Filed', dText],
+      ['Subject', n],
+      ['Last seen', 'Blowing out candles'],
+      ['Age', 'Was ' + (a - 1) + '. Now ' + a + '. Changed overnight.'],
+      ['Evidence', 'One cake. ' + candles + ' Frosting on the fingers.'],
+      ['Cause', 'Another trip around the sun.'],
+      ['Verdict', 'Guilty of being wonderful.']
+    ];
+  }
+
+  function reset(n, a, dText) {
+    file.classList.add('reset');
+    file.classList.remove('open', 'stamped');
+    exhibit.classList.remove('revealed');
+    glass.style.opacity = '0';
+    $('#who').textContent = n;
+    $('#coverName').textContent = n;
+    $('#ageText').textContent = a;
+    rowsEl.replaceChildren();
+    rows = rowData(n, a, dText).map(function (r) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = '<span class="k"></span><span class="v"><span class="t"></span><i class="caret"></i><span class="g"></span></span>';
+      row.querySelector('.k').textContent = r[0];
+      row.querySelector('.g').textContent = r[1];
+      row._text = r[1];
+      rowsEl.appendChild(row);
+      return row;
+    });
+    void file.offsetWidth;
+    file.classList.remove('reset');
+  }
+
+  function showFinal() {
+    file.classList.add('reset');
+    rows.forEach(function (r) {
+      r.querySelector('.t').textContent = r._text;
+      r.querySelector('.g').textContent = '';
+    });
+    file.classList.add('open', 'stamped');
+    exhibit.classList.add('revealed');
+    void file.offsetWidth;
+    file.classList.remove('reset');
+  }
+
+  function center(node, fx, fy) {
+    var p = paper.getBoundingClientRect(), r = node.getBoundingClientRect();
+    return [r.left - p.left + r.width * fx, r.top - p.top + r.height * fy];
+  }
+  function moveGlass(pt) { glass.style.transform = 'translate(' + (pt[0] - 38) + 'px,' + (pt[1] - 38) + 'px)'; }
+
+  // Confetti
+  var cv = $('#confetti'), ctx = cv.getContext('2d'), parts = [], raf = 0;
+  var COLORS = ['#8FA5B8', '#B8915C', '#EFE6D6', '#9A8165', '#FFFDF9'];
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+  function spawn(x, y, angle, spread, speed, count) {
+    for (var i = 0; i < count; i++) {
+      var a = angle + (Math.random() - .5) * spread, s = speed * (.5 + Math.random() * .8);
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        w: 6 + Math.random() * 7, h: 4 + Math.random() * 5,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3, tilt: Math.random() * 6.28,
+        c: COLORS[(Math.random() * COLORS.length) | 0], ring: Math.random() < .2, life: 0
+      });
+    }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(function (p) { return p.y < innerHeight + 30 && p.life < 260; });
+    parts.forEach(function (p) {
+      p.life++; p.vy += .22; p.vx *= .985; p.vy *= .99;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.tilt += .15;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, (260 - p.life) / 60));
+      if (p.ring) { ctx.strokeStyle = p.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.28); ctx.stroke(); }
+      else { ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2 * Math.cos(p.tilt), p.w, p.h * Math.cos(p.tilt)); }
+      ctx.restore();
+    });
+    if (parts.length) raf = requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, innerWidth, innerHeight); raf = 0; }
+  }
+  function burst() {
+    var r = stamp.getBoundingClientRect();
+    spawn(r.left + r.width / 2, r.top + r.height / 2, -Math.PI / 2, 2.2, 9, 90);
+    spawn(0, innerHeight, -Math.PI / 3, .7, 17, 45);
+    spawn(innerWidth, innerHeight, -2 * Math.PI / 3, .7, 17, 45);
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  async function play() {
+    var id = ++run;
+    var w = function (ms) {
+      return new Promise(function (res, rej) { setTimeout(function () { id === run ? res() : rej(CANCEL); }, ms); });
+    };
+    var dt = details();
+    reset(dt.name, dt.age, dt.dateText);
+    if (reduced) { showFinal(); return; }
+    try {
+      await w(450);
+      file.classList.add('open');
+      await w(1000);
+
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i], t = row.querySelector('.t'), g = row.querySelector('.g'), full = row._text;
+        row.classList.add('typing');
+        for (var k = 1; k <= full.length; k++) {
+          t.textContent = full.slice(0, k);
+          g.textContent = full.slice(k);
+          await w(17);
+        }
+        row.classList.remove('typing');
+        await w(130);
+      }
+
+      // Magnifying glass inspects three rows (Subject, Last seen, Age), then Exhibit A
+      var first = center(rows[1], .5, .5);
+      glass.style.transition = 'none';
+      glass.style.transform = 'translate(' + (paper.clientWidth + 20) + 'px,' + (first[1] - 38) + 'px)';
+      void glass.offsetWidth;
+      glass.style.transition = '';
+      glass.style.opacity = '1';
+      for (var j = 1; j <= 3; j++) {
+        moveGlass(center(rows[j], .55, .55));
+        await w(450);
+        rows[j].classList.add('hl');
+        await w(550);
+        rows[j].classList.remove('hl');
+      }
+      moveGlass(center(photo, .5, .55));
+      await w(1100);
+      exhibit.classList.add('revealed');
+      glass.animate([{ rotate: '0deg' }, { rotate: '-10deg' }, { rotate: '8deg' }, { rotate: '0deg' }], { duration: 700 });
+      await w(1100);
+      glass.style.opacity = '0';
+      await w(450);
+
+      file.classList.add('stamped');
+      wrap.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(5px)' }, { transform: 'translateY(-3px)' }, { transform: 'translateY(0)' }], { duration: 280 });
+      await w(150);
+      burst();
+    } catch (e) {
+      if (e !== CANCEL) throw e;
+    }
+  }
+
+  play();
+})();
+</script>
+
+</body>
+</html>
