@@ -6,7 +6,7 @@
 
     https://YOUR-USERNAME.github.io/YOUR-REPO/?name=Aisha&date=2011-12-03
 
-  name  The birthday person's name (up to 24 characters). Default: Detective
+  name  The birthday person's name (up to 60 characters). Default: Detective
   date  Date of birth as YYYY-MM-DD. The age is worked out from it, and the case number and
         "Filed" line use the birthday closest to today. Default: today
   age   Optional. Overrides the age worked out from the date. Default: 30 when no date is given
@@ -66,6 +66,8 @@ h1 {
   margin: 0; text-wrap: balance; overflow-wrap: anywhere;
 }
 h1 .who { color: var(--gold); }
+h1 .who.long { font-size: .72em; line-height: 1; }
+h1 .who.xlong { font-size: .52em; line-height: 1.05; }
 .lede { color: var(--blue); margin: .9rem 0 0; max-width: 46ch; }
 
 /* Folder */
@@ -267,7 +269,7 @@ h1 .who { color: var(--gold); }
   var params = new URLSearchParams(window.location.search);
 
   function readName() {
-    var n = (params.get('name') || '').trim().slice(0, 24);
+    var n = (params.get('name') || '').trim().slice(0, 60);
     return n || DEFAULT_NAME;
   }
   // date = date of birth. The age shown is the age at the birthday closest to today.
@@ -302,6 +304,8 @@ h1 .who { color: var(--gold); }
   $('#caseNo').textContent = caseNo;
   $('#caseNo2').textContent = caseNo;
   document.title = 'Happy birthday, ' + NAME;
+  // Longer names get a smaller headline so they stay on screen.
+  $('#who').className = 'who' + (NAME.length > 28 ? ' xlong' : NAME.length > 14 ? ' long' : '');
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
